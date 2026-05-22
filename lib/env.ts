@@ -6,9 +6,20 @@ function required(name: string) {
   return value;
 }
 
+function firstAvailable(...names: string[]) {
+  for (const name of names) {
+    const value = process.env[name];
+    if (value) {
+      return value;
+    }
+  }
+
+  throw new Error(`Missing required environment variable: ${names[0]}`);
+}
+
 export function getServerEnv() {
   return {
-    businessEmail: required("BUSINESS_EMAIL"),
+    businessEmail: firstAvailable("BUSINESS_EMAIL", "EMAIL_FROM", "SMTP_USER"),
     emailFrom: required("EMAIL_FROM"),
     brandName: required("BRAND_NAME"),
     googleSheetId: required("GOOGLE_SHEET_ID"),
